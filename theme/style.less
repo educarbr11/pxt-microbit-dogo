@@ -29,6 +29,10 @@
     position: relative;
     background-position: center;
     touch-action: pan-y;
+    cursor: pointer;
+    // A arte é 2160x450; a altura fixa (300px) cortava o banner, principalmente no WebKitGTK/Linux.
+    height: auto !important;
+    aspect-ratio: 2160 / 450;
 
     &::after {
         content: "";
@@ -79,10 +83,6 @@
             }
         }
     }
-}
-
-.projectsdialog .ui.segment.getting-started-segment.hero[data-dogocode-hero-index="1"] {
-    cursor: pointer;
 }
 
 @media only screen and (max-width: @largestMobileScreen) {

@@ -3,12 +3,21 @@ import { googleAnalytics } from "./analytics";
 const heroSelector = ".projectsdialog .getting-started-segment.hero";
 const rotationDelayMs = 9000;
 const swipeThresholdPx = 40;
+const portalUrl = "https://app.portaldogomaker.com.br";
 const portalCourseUrl = "https://app.portaldogomaker.com.br/curso/177f1593-9a9e-4268-9771-1497139958be";
 
 interface HeroSlide {
     imageUrl: string;
     label: string;
-    url?: string;
+    url: string;
+    promotionId: string;
+}
+
+// No app desktop (Tauri) navegar a janela trocaria o editor pelo portal; abre no navegador do sistema.
+function openExternal(url: string) {
+    const opener = (window as any).__TAURI__?.opener;
+    if (opener) opener.openUrl(url);
+    else window.open(url, "_blank", "noopener");
 }
 
 class HomeHeroCarousel {
@@ -25,8 +34,8 @@ class HomeHeroCarousel {
         if (this.observer) return;
 
         this.slides = [
-            { imageUrl: this.assetUrl("banner-home.jpg"), label: "Banner DogoCode" },
-            { imageUrl: this.assetUrl("banner-home_2.jpg"), label: "Curso Portal DogoMaker", url: portalCourseUrl }
+            { imageUrl: this.assetUrl("banner-home.jpg"), label: "Banner DogoCode", url: portalUrl, promotionId: "portal_dogomaker_home" },
+            { imageUrl: this.assetUrl("banner-home_2.jpg"), label: "Curso Portal DogoMaker", url: portalCourseUrl, promotionId: "portal_dogomaker_course" }
         ];
         this.slides.forEach(slide => {
             const image = new Image();
@@ -140,13 +149,11 @@ class HomeHeroCarousel {
         if (Date.now() < this.suppressClickUntil || (event.target as HTMLElement).closest(".dogocode-hero-dots")) return;
 
         const slide = this.slides[this.activeIndex];
-        if (!slide.url) return;
-
         googleAnalytics.track("select_promotion", {
-            promotion_id: "portal_dogomaker_course",
-            promotion_name: "Portal DogoMaker course"
+            promotion_id: slide.promotionId,
+            promotion_name: slide.label
         });
-        window.location.assign(slide.url);
+        openExternal(slide.url);
     };
 
     private handleKeyDown = (event: KeyboardEvent) => {
