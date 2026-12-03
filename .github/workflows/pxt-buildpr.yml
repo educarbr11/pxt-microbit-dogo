@@ -27,5 +27,6 @@ jobs:
           pxt ci
         env:
           CHROME_BIN: chromium-browser
+          TRAVIS: true # pxt-core karma usa --no-sandbox com TRAVIS; sem isso o Chromium nao abre na ubuntu-latest
           DISPLAY: :99.0
           CI: true
